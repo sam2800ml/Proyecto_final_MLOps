@@ -133,23 +133,3 @@ El pipeline (`deploy.yml`) corre en cada push a `dev` o `prod`, con dos etapas:
 - `test_accuracy_no_baja_del_umbral`: la accuracy sobre los datos de prueba no
   cae por debajo de `ACCURACY_THRESHOLD` (0.9 por defecto).
 
-## Usar el endpoint
-
-```bash
-curl -X POST http://<IP_PUBLICA_EC2>:8000/predict \
-  -H "Content-Type: application/json" \
-  -d '{"sepal_length": 5.1, "sepal_width": 3.5, "petal_length": 1.4, "petal_width": 0.2}'
-# -> {"prediction": 0, "class_name": "setosa", "probabilities": [...]}
-```
-
-Cada llamada agrega una línea (en JSON) al archivo `predicciones_<env>.txt` del
-bucket.
-
-## Correr en local
-
-```bash
-pip install -r requirements-dev.txt
-export S3_BUCKET=mi-bucket-modelos
-python scripts/download_artifacts.py   # trae model.onnx y iris_test.csv
-uvicorn app.main:app --reload --port 8000
-```

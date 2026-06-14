@@ -1,11 +1,4 @@
 """Descarga los artefactos desde S3 (lo usa la etapa `test` del pipeline).
-
-Trae el modelo y los datos de prueba al runner antes de correr pytest,
-de modo que ninguno de los dos exista en el repositorio.
-
-Uso:
-    export S3_BUCKET=mi-bucket-modelos
-    python scripts/download_artifacts.py
 """
 import os
 import boto3

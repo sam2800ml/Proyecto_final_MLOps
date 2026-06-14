@@ -1,16 +1,4 @@
-"""Script de preparacion (se ejecuta UNA VEZ, en local).
-
-Entrena un clasificador Iris, lo exporta a ONNX y sube al bucket:
-  - model.onnx       (el modelo)
-  - iris_test.csv    (los datos de prueba, para la etapa test)
-
-Asi el bucket queda "sembrado" y el repositorio nunca contiene el .onnx.
-
-Uso:
-    export S3_BUCKET=mi-bucket-modelos
-    export AWS_REGION=us-east-1
-    pip install -r requirements-dev.txt
-    python scripts/train_and_upload_model.py
+"""Entrena un modelo de Random Forest con el dataset Iris, lo exporta a ONNX y sube el modelo junto con los datos de prueba a S3.
 """
 import os
 import csv

@@ -1,4 +1,4 @@
-"""API FastAPI que sirve el modelo Iris.
+"""API FastAPI.
 
 Endpoints:
   GET  /         -> informacion del servicio
