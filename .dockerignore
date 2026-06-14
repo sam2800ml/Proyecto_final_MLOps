@@ -1,0 +1,11 @@
+.git
+.github
+tests
+scripts
+__pycache__
+*.pyc
+.venv
+venv
+.env
+iris_test.csv
+README.md

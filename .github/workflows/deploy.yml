@@ -1,0 +1,96 @@
+name: CI/CD - Despliegue automatico del modelo
+
+on:
+  push:
+    branches: [dev, prod]
+
+env:
+  AWS_REGION: us-east-1
+  ECR_REPOSITORY: modelo-onnx
+  ECS_CLUSTER: modelo-cluster
+  CONTAINER_NAME: modelo-app
+  APP_ENV: ${{ github.ref_name }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout del codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar dependencias
+        run: pip install -r requirements-dev.txt
+
+      - name: Configurar credenciales de AWS
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Descargar modelo y datos de prueba desde S3
+        env:
+          S3_BUCKET: ${{ secrets.S3_BUCKET }}
+        run: python scripts/download_artifacts.py
+
+      - name: Correr pruebas unitarias
+        run: pytest -v
+
+  # ----------------------------------------------------------------------
+  # ETAPA 2: BUILD / PROMOTE
+  # Construye la imagen Docker (con el modelo del bucket), la sube a ECR
+  # y actualiza el servicio de ECS correspondiente (dev o prod).
+  # ----------------------------------------------------------------------
+  build-and-deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout del codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar credenciales de AWS
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login en Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Descargar el modelo desde S3 (para el build)
+        env:
+          S3_BUCKET: ${{ secrets.S3_BUCKET }}
+        run: aws s3 cp "s3://${S3_BUCKET}/model.onnx" ./model.onnx
+
+      - name: Construir y subir la imagen a ECR
+        id: build-image
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: ${{ env.APP_ENV }}-${{ github.sha }}
+        run: |
+          docker build -t "$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" .
+          docker push "$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
+          echo "image=$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Insertar la nueva imagen en la task definition
+        id: task-def
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: aws/task-def-${{ env.APP_ENV }}.json
+          container-name: ${{ env.CONTAINER_NAME }}
+          image: ${{ steps.build-image.outputs.image }}
+
+      - name: Desplegar en el servicio de ECS (actualiza el endpoint)
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: ${{ steps.task-def.outputs.task-definition }}
+          service: modelo-${{ env.APP_ENV }}-svc
+          cluster: ${{ env.ECS_CLUSTER }}
+          wait-for-service-stability: true
