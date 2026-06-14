@@ -41,11 +41,6 @@ jobs:
       - name: Correr pruebas unitarias
         run: pytest -v
 
-  # ----------------------------------------------------------------------
-  # ETAPA 2: BUILD / PROMOTE
-  # Construye la imagen Docker (con el modelo del bucket), la sube a ECR
-  # y actualiza el servicio de ECS correspondiente (dev o prod).
-  # ----------------------------------------------------------------------
   build-and-deploy:
     needs: test
     runs-on: ubuntu-latest

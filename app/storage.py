@@ -5,8 +5,6 @@ Dos responsabilidades:
   2) registrar cada prediccion como una nueva linea en
      predicciones_<APP_ENV>.txt dentro del bucket.
 
-S3 no soporta "append" nativo, asi que se hace leer-modificar-escribir.
-Es suficiente para una demo de bajo trafico.
 """
 import os
 import boto3

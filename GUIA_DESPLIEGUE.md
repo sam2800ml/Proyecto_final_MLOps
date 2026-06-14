@@ -48,8 +48,7 @@ aws s3 mb s3://$S3_BUCKET --region $AWS_REGION
 
 ## Fase 2 — Sembrar el bucket (Colab)
 
-Abre el notebook `entrenar_modelo_iris.ipynb` en Colab, pon tu `S3_BUCKET` y
-ejecútalo. Al terminar deben existir en el bucket:
+Cargar el modelo en onnx y los datos que se usaran para test Al terminar deben existir en el bucket:
 
 - `model.onnx`
 - `iris_test.csv`
@@ -151,8 +150,6 @@ En el security group de la instancia EC2, agrega reglas de entrada (inbound):
 | Custom TCP | 8000 | 0.0.0.0/0 (prod) |
 | Custom TCP | 8001 | 0.0.0.0/0 (dev) |
 | SSH | 22 | tu IP (opcional, para depurar) |
-
-> Abrir a `0.0.0.0/0` es aceptable para una demo. En producción se restringe.
 
 ---
 
@@ -258,9 +255,8 @@ aws s3 cp s3://$S3_BUCKET/predicciones_prod.txt -
 - **Permiso de S3 en el rol de la EC2:** sin él, `/predict` responde pero no
   escribe los `.txt`. Si ves errores de credenciales en los logs del
   contenedor, es esto.
-- **Memoria de la `t2.micro`:** 1 GB para los dos contenedores va justo. Si un
-  servicio no logra arrancar una tarea ("unable to place task"), reduce a un
-  servicio a la vez para la demo, o usa una `t3.small`.
+- **Memoria de la `t3.micro`:** 1 GB para los dos contenedores va justo. Si un
+  servicio no logra arrancar una tarea ("unable to place task").
 - **Region consistente:** bucket, ECR, ECS y los secrets deben estar en la misma
   región.
 - **Orden de arranque (Fase 7):** los servicios no existen hasta que los creas
@@ -276,9 +272,7 @@ aws s3 cp s3://$S3_BUCKET/predicciones_prod.txt -
 
 ## Costos / free tier
 
-- La EC2 `t2.micro` y los servicios deberían caber en el free tier, pero los
-  términos del free tier de AWS cambian con el tiempo: **verifica los términos
-  vigentes** de tu cuenta.
+- La EC2 `t3.micro` y los servicios deberían caber en el free tier
 - ECR cobra por almacenamiento de imágenes; EC2 cobra por horas encendidas.
 - **Cuando termines la demo, apaga o elimina los recursos** (servicios ECS,
   instancia EC2, imágenes en ECR) para no acumular cargos.

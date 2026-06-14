@@ -1,18 +1,17 @@
 """Carga del modelo ONNX e inferencia con onnxruntime.
 
-El modelo NO vive en el repositorio: se descarga desde el bucket de S3
+El modelo vive se descarga desde el bucket de S3
 (en CI/CD durante el build) y se coloca en MODEL_PATH dentro del contenedor.
 """
 import numpy as np
 import onnxruntime as ort
 
-# Etiquetas del dataset Iris
+
 CLASSES = ["setosa", "versicolor", "virginica"]
 
 
 class IrisModel:
     def __init__(self, path: str):
-        # Sesion de inferencia. Solo CPU (suficiente para este modelo).
         self.session = ort.InferenceSession(path, providers=["CPUExecutionProvider"])
         self.input_name = self.session.get_inputs()[0].name
 
