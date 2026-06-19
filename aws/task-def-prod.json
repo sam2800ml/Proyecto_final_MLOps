@@ -19,7 +19,8 @@
       ],
       "environment": [
         { "name": "APP_ENV", "value": "prod" },
-        { "name": "MODEL_PATH", "value": "model.onnx" }
+        { "name": "MODEL_PATH", "value": "model.onnx" },
+        { "name": "S3_BUCKET", "value": "mi-bucket-modelos" }
       ],
       "healthCheck": {
         "command": ["CMD-SHELL", "python -c \"import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:80/health').status==200 else 1)\""],
