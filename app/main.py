@@ -44,7 +44,7 @@ def root():
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "environment": APP_ENV}
+    return {"status": "ok.", "environment": APP_ENV}
 
 
 @app.post("/predict")
